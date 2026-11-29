@@ -179,7 +179,10 @@ const inter=(a,b)=>Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>0.5&&Math.min(a.y
 function withDockViolations(base,cand,narrow){
  const v=[];const dock=cand.nodes.find(n=>n.widget&&n.tag==='SECTION');
  if(!dock)v.push('chat dock missing');
- const basePre=base.nodes.filter(n=>!n.widget);
+ // 29/11: depois do #226 o baseline (main) TAMBÉM tem o chat na coluna; aí a mesma normalização estreita vale para ele
+ // (simétrica). Baseline sem o chat (E5) segue como antes.
+ const baseHasDock=base.nodes.some(n=>n.widget&&n.tag==='SECTION');
+ const basePre=base.nodes.filter(n=>!n.widget&&!(narrow&&baseHasDock&&/(^| )zpcNavigation( |$)/.test(n.cls)));
  const pre=cand.nodes.filter(n=>!n.widget&&!(narrow&&/(^| )zpcNavigation( |$)/.test(n.cls)));
  if(pre.length!==basePre.length)v.push('pre-existing element count changed '+basePre.length+'->'+pre.length);
  const n=Math.min(pre.length,basePre.length);
