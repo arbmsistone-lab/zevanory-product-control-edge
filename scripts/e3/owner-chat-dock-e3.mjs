@@ -109,13 +109,14 @@ async function checkLayout(page, label) {
   const dock = await rect(page.locator('.ownerChatDock'));
   assert(dock.h >= 180 && dock.w >= 150, `${label}: chat com tamanho útil (${dock.w}x${dock.h})`);
   assert(dock.x >= 0 && dock.y >= 0 && dock.r <= vp.width + 0.5 && dock.b <= vp.height + 0.5, `${label}: chat inteiro na tela`);
+  // Layout definitivo (29/11): acima de 900px, o chat fica na coluna DIREITA, ao lado da área de trabalho e com a altura dela.
   const navVisible = await page.locator('.zpcNavGroup').isVisible();
-  if (navVisible) {
-    const sistema = await rect(page.locator('.zpcNavGroup .tab', { hasText: 'Sistema' }));
-    assert(dock.y >= sistema.b, `${label}: chat abaixo de "Sistema"`);
-    for (const t of ['Visão Geral', 'Produtos', 'Comercial', 'Conteúdo', 'Atendimento', 'Financeiro', 'Evidências', 'Sistema']) assert(await page.locator('.zpcNavGroup .tab', { hasText: t }).isVisible(), `${label}: menu "${t}" visível`);
-    const nav = await rect(page.locator('.zpcNavigation'));
-    assert(dock.x >= nav.x - 0.5 && dock.r <= nav.r + 0.5, `${label}: chat dentro da coluna`);
+  if (navVisible) for (const t of ['Visão Geral', 'Produtos', 'Comercial', 'Conteúdo', 'Atendimento', 'Financeiro', 'Evidências', 'Sistema']) assert(await page.locator('.zpcNavGroup .tab', { hasText: t }).isVisible(), `${label}: menu "${t}" visível`);
+  const mainLoc = page.locator('.zpcAppShell > main.shell');
+  if (vp.width > 900 && await mainLoc.isVisible()) {
+    const main = await rect(mainLoc);
+    assert(dock.x >= main.r - 0.5, `${label}: chat na coluna direita`);
+    assert(dock.y <= main.y + 1 && Math.abs(dock.b - main.b) <= 1, `${label}: chat com a altura útil da área de trabalho`);
   }
   for (const sel of ['main.shell', '.premiumShellTopbar', '.trustStrip', '.areaSelectWrap']) {
     const loc = page.locator(sel).first();

@@ -1042,6 +1042,7 @@ function App() {
   return (
     <div className={chatArea ? 'zpcAppShell hasOwnerChat chatArea' : 'zpcAppShell hasOwnerChat'}>
       <header className='topbar premiumShellTopbar' aria-label='Ações globais'>
+        <div className='zpcSidebarBrand' aria-label='ZEVANORY'><img src='/brand/favicon.svg' alt='' width={34} height={34} />ZEVANORY</div>
         <div className='actions zpcHeaderActions'>
           <a
             className='secondary linkButton'
@@ -1087,7 +1088,6 @@ function App() {
       })()}
 
       <nav className='zpcNavigation' aria-label='Áreas do ZEVANORY'>
-        <div className='zpcSidebarBrand' aria-label='ZEVANORY'><img src='/brand/zevanory-logo-dark.svg' alt='' width={64} height={28} style={{ maxWidth: '64px', objectFit: 'contain', verticalAlign: 'middle', marginRight: 8 }} />ZEVANORY</div>
         <div className='zpcNavGroup'>
           <button className={primaryArea === 'overview' ? 'tab active' : 'tab'} aria-pressed={primaryArea === 'overview'} onClick={() => navigatePrimary('overview')}><LayoutDashboard size={16} />Visão Geral</button>
           <button className={primaryArea === 'products' ? 'tab active' : 'tab'} aria-pressed={primaryArea === 'products'} onClick={() => navigatePrimary('products')}><ShoppingBag size={16} />Produtos</button>
@@ -1117,7 +1117,17 @@ function App() {
             <button className='zpcNavSubitem' aria-current={view === 'channels' ? 'page' : undefined} onClick={() => setView('channels')}>Conectar canais</button>
           </div>}
         </div>
-        <OwnerChatDock ref={ownerChatRef} sessionToken={sessionToken} theme={theme} />
+        {(() => {
+          // Indicador da situação operacional: só a prova global de confiança já carregada (global-trust.json), sem estado fictício.
+          const tv = trustView(globalTrust, globalTrustLoading);
+          const label = tv.key === 'green' ? 'Sistema operacional' : tv.key === 'degraded' ? 'Sistema com alerta' : tv.key === 'blocked' ? 'Sistema bloqueado' : tv.key === 'loading' ? 'Verificando o sistema' : 'Sem prova de estado';
+          const detail = tv.key === 'green' ? 'Prova de confiança válida' : tv.key === 'loading' ? 'Lendo a prova de confiança' : tv.reason || 'Prova de confiança indisponível';
+          return <button type='button' className={'zpcNavStatus ' + tv.key} onClick={() => navigatePrimary('system')} title={detail} aria-label={label + ': ' + detail}>
+            <ShieldCheck size={20} aria-hidden='true' />
+            <span><b>{label}</b><small>{detail}</small></span>
+            <i aria-hidden='true' />
+          </button>;
+        })()}
       </nav>
 
       <label className='areaSelectWrap'>
@@ -1597,6 +1607,10 @@ function App() {
         </div>
       )}
       </main>
+
+      <aside className='zpcChatColumn' aria-label='Epaminondas'>
+        <OwnerChatDock ref={ownerChatRef} sessionToken={sessionToken} theme={theme} />
+      </aside>
     </div>
   );
 }

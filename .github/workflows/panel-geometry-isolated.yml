@@ -48,10 +48,10 @@ jobs:
           nohup npx vite preview --host 127.0.0.1 --port 4173 > /tmp/geo-preview.log 2>&1 &
           for i in $(seq 1 40); do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
           cat /tmp/geo-preview.log; exit 1
-      - name: Geometry proof (14 areas x 6 sizes x 2 themes, fictitious high-volume data)
+      - name: Geometry proof (14 areas x 8 sizes x 2 themes, fictitious high-volume data)
         shell: bash
         run: |
           set -euo pipefail
           node scripts/panel-geometry-isolated.mjs | tee /tmp/geo.txt
-          grep -qx "PANEL_GEOMETRY_ISOLATED=PASS checks=168" /tmp/geo.txt
+          grep -qx "PANEL_GEOMETRY_ISOLATED=PASS checks=224" /tmp/geo.txt
           grep -q '"blockedHosts":\[\]' /tmp/geo.txt

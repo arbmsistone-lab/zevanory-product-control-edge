@@ -14,6 +14,7 @@ import './styles/cfo-v2.css';
 import './styles/canonical-v4.css';
 import './styles/premium-shell.css';
 import './styles/command-center.css';
+import './styles/layout-v5.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
