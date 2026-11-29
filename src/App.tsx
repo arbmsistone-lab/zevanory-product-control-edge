@@ -520,6 +520,7 @@ function App() {
   const [expandedPillarIds, setExpandedPillarIds] = useState<Set<string>>(() => new Set());
   const [incidentPage, setIncidentPage] = useState(0);
   const [incidentFit, setIncidentFit] = useState(99);
+  const [certTargetFit, setCertTargetFit] = useState(99);
   // Phones show one operations feed at a time (three stacked panels do not fit 390x844).
   const [opsFeed, setOpsFeed] = useState<'incidents' | 'audits'>('incidents');
   const [auditFit, setAuditFit] = useState(99);
@@ -1017,7 +1018,8 @@ function App() {
   }, [sessionToken]);
 
   const compactGovernance = viewportWidth <= 1100 || viewportHeight <= 900;
-  const certTargetPageSize = compactGovernance ? 1 : 6;
+  // Paginação MEDIDA (como as demais listas): até 6 por página, menos quando nomes longos não cabem na área de trabalho.
+  const certTargetPageSize = compactGovernance ? 1 : Math.max(1, Math.min(6, certTargetFit));
   const certTargetPageCount = Math.max(1, Math.ceil(activeCertificationTargets.length / certTargetPageSize));
   const safeCertTargetPage = Math.min(certTargetPage, certTargetPageCount - 1);
   const pagedCertificationTargets = activeCertificationTargets.slice(safeCertTargetPage * certTargetPageSize, (safeCertTargetPage + 1) * certTargetPageSize);
@@ -1389,13 +1391,13 @@ function App() {
             )}
             <aside className='panel certSidebar'>
               <p className='kicker'>ESCOPO ZEES-16</p><h2>Sistemas e produtos</h2>
-              <div className='certProductList'>
+              <FitList className='certProductList' total={activeCertificationTargets.length} max={6} onFit={setCertTargetFit}>
                 {pagedCertificationTargets.map(target => (
-                  <button key={target.id} className={selectedCertificationTarget?.id === target.id ? 'certProductButton active' : 'certProductButton'} onClick={() => { setSelectedTargetId(target.id); setGovernancePage(0); }}>
+                  <button key={target.id} title={target.name} className={selectedCertificationTarget?.id === target.id ? 'certProductButton active' : 'certProductButton'} onClick={() => { setSelectedTargetId(target.id); setGovernancePage(0); }}>
                     <span><b>{target.name}</b><small>{target.kind} · {certificationProfileLabel(target.certification.profile)}</small></span><strong>{target.certification.summary.proved}/{target.certification.summary.applicable}</strong>
                   </button>
                 ))}
-              </div>
+              </FitList>
               <div className='certTargetPager'>
                 <button className='secondary compact' onClick={() => setCertTargetPage(Math.max(0, safeCertTargetPage - 1))} disabled={safeCertTargetPage === 0}>‹</button>
                 <strong>{safeCertTargetPage + 1}/{certTargetPageCount}</strong>

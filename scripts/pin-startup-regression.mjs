@@ -139,7 +139,7 @@ for(const viewport of [{width:1365,height:900},{width:375,height:812}])for(const
    assert.equal(widget[0].tag+'.'+widget[0].cls,'SECTION.ownerChatDock','only the fixed column dock may carry data-owner-chat-widget');
    assert(widget[0].x>=0&&widget[0].y>=0&&widget[0].x+widget[0].w<=viewport.width&&widget[0].y+widget[0].h<=viewport.height,'owner-chat dock must stay inside the viewport');
    await page.screenshot({path:out+'/owner-chat-dock-'+viewport.width+'-'+theme+'.png',animations:'disabled'});
-  } else assert(widget.length<=1&&widget.every(w=>w.tag+'.'+w.cls==='BUTTON.ownerChatFab'),'baseline (main) may only contain the E5 header button');
+  } else assert(widget.length<=1&&widget.every(w=>['BUTTON.ownerChatFab','SECTION.ownerChatDock'].includes(w.tag+'.'+w.cls)),'baseline (main) may only contain the E5 header button or, after #226 (29/11), the fixed column dock');
   widgets.push(widget);
   // Sem o chat (nó marcado E a faixa reservada pela classe hasOwnerChat), o resto do painel precisa ser idêntico ao main.
   await page.evaluate(()=>{document.querySelectorAll('[data-owner-chat-widget]').forEach(e=>e.remove());document.querySelector('.zpcAppShell')?.classList.remove('hasOwnerChat');});
@@ -179,7 +179,10 @@ const inter=(a,b)=>Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>0.5&&Math.min(a.y
 function withDockViolations(base,cand,narrow){
  const v=[];const dock=cand.nodes.find(n=>n.widget&&n.tag==='SECTION');
  if(!dock)v.push('chat dock missing');
- const basePre=base.nodes.filter(n=>!n.widget);
+ // 29/11: depois do #226 o baseline (main) TAMBÉM tem o chat na coluna; aí a mesma normalização estreita vale para ele
+ // (simétrica). Baseline sem o chat (E5) segue como antes.
+ const baseHasDock=base.nodes.some(n=>n.widget&&n.tag==='SECTION');
+ const basePre=base.nodes.filter(n=>!n.widget&&!(narrow&&baseHasDock&&/(^| )zpcNavigation( |$)/.test(n.cls)));
  const pre=cand.nodes.filter(n=>!n.widget&&!(narrow&&/(^| )zpcNavigation( |$)/.test(n.cls)));
  if(pre.length!==basePre.length)v.push('pre-existing element count changed '+basePre.length+'->'+pre.length);
  const n=Math.min(pre.length,basePre.length);

@@ -1643,3 +1643,8 @@ body,
   .zpcNavLabel{margin:var(--zpc-space-1) var(--zpc-space-1) 0;font-size:var(--zpc-font-xs)}
   .zpcWorkspace.shell-overview .overviewStack{gap:var(--zpc-space-1)}
 }
+
+/* Prova isolada de geometria (29/11/2026): a nota "12/16" encolhia até 1 caractere e quebrava na vertical, empurrando a
+   lista para fora da área de trabalho. A nota fica inteira; o nome quebra normalmente (sem corte de texto). */
+.zpcWorkspace.shell-governance .certProductButton > span { min-width: 0; }
+.zpcWorkspace.shell-governance .certProductButton > strong { white-space: nowrap; flex-shrink: 0; }
