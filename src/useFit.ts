@@ -19,7 +19,10 @@ export function useFit<T extends HTMLElement = HTMLDivElement>(total: number, ma
     const ownOverflow = el.scrollHeight > el.clientHeight + 1;
     const last = el.lastElementChild as HTMLElement | null;
     const limit = main ? main.getBoundingClientRect().bottom - parseFloat(getComputedStyle(main).paddingBottom || '0') : Infinity;
-    const pastMain = Boolean(last && last.getBoundingClientRect().bottom > limit + 1) || el.getBoundingClientRect().bottom > limit + 1;
+    let pastMain = Boolean(last && last.getBoundingClientRect().bottom > limit + 1) || el.getBoundingClientRect().bottom > limit + 1;
+    // Contêineres entre a lista e <main> (painel, espaçamento, rodapé do painel) também precisam caber: a prova isolada
+    // de geometria (29/11/2026) mostrou o painel passando do fim da área de trabalho com a lista ainda "cabendo".
+    if (main && !pastMain) { const edge = main.getBoundingClientRect().bottom; for (let a = el.parentElement; a && a !== main; a = a.parentElement) if (a.getBoundingClientRect().bottom > edge + 1) { pastMain = true; break; } }
     if (ownOverflow || pastMain) setFit(f => Math.max(1, f - 1));
   });
   useLayoutEffect(() => {

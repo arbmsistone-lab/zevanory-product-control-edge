@@ -1385,7 +1385,7 @@ function App() {
               <p className='kicker'>ESCOPO ZEES-16</p><h2>Sistemas e produtos</h2>
               <div className='certProductList'>
                 {pagedCertificationTargets.map(target => (
-                  <button key={target.id} className={selectedCertificationTarget?.id === target.id ? 'certProductButton active' : 'certProductButton'} onClick={() => { setSelectedTargetId(target.id); setGovernancePage(0); }}>
+                  <button key={target.id} title={target.name} className={selectedCertificationTarget?.id === target.id ? 'certProductButton active' : 'certProductButton'} onClick={() => { setSelectedTargetId(target.id); setGovernancePage(0); }}>
                     <span><b>{target.name}</b><small>{target.kind} · {certificationProfileLabel(target.certification.profile)}</small></span><strong>{target.certification.summary.proved}/{target.certification.summary.applicable}</strong>
                   </button>
                 ))}

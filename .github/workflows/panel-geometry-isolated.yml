@@ -1,0 +1,57 @@
+name: Panel geometry proof (isolated, daily)
+
+# Prova diária ISOLADA da geometria do painel (opção A do proprietário, 29/11/2026). Substitui a prova ao vivo
+# aposentada pela governança R109 (ADMIN_PIN e gravação em produção). Aqui: build local em 127.0.0.1, dados 100%
+# fictícios gerados pelo script, nenhuma URL externa (todo pedido fora de 127.0.0.1 é abortado e reprova a prova),
+# sem segredos, sem PIN, sem sessão real, sem gravação. NÃO comprova funcionamento integral em produção.
+on:
+  schedule:
+    - cron: "41 11 * * *"
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'scripts/panel-geometry-isolated.mjs'
+      - '.github/workflows/panel-geometry-isolated.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: panel-geometry-isolated-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  geometry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Dependencies and browser
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.55.0
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+          npx playwright install --with-deps chromium
+      - name: Build panel (no deploy)
+        run: npx vite build
+      - name: Start local preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          nohup npx vite preview --host 127.0.0.1 --port 4173 > /tmp/geo-preview.log 2>&1 &
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          cat /tmp/geo-preview.log; exit 1
+      - name: Geometry proof (14 areas x 6 sizes x 2 themes, fictitious high-volume data)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/panel-geometry-isolated.mjs | tee /tmp/geo.txt
+          grep -qx "PANEL_GEOMETRY_ISOLATED=PASS checks=168" /tmp/geo.txt
+          grep -q '"blockedHosts":\[\]' /tmp/geo.txt
