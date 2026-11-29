@@ -16,7 +16,7 @@ on:
       public_mirror_sha:
         description: 'SHA exato do Worker candidato (zevanory-public-mirror, PR #1106)'
         required: true
-        default: 'cadf3af971170a14a68639c9eced143da55f3162'
+        default: '8f2c2411b26841bf5be5d89e6673d89c1c23831a'
 
 permissions:
   contents: read
@@ -42,7 +42,7 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
     env:
-      PM_SHA: ${{ github.event.inputs.public_mirror_sha || 'cadf3af971170a14a68639c9eced143da55f3162' }}
+      PM_SHA: ${{ github.event.inputs.public_mirror_sha || '8f2c2411b26841bf5be5d89e6673d89c1c23831a' }}
     steps:
       - name: Checkout panel candidate
         uses: actions/checkout@v4
