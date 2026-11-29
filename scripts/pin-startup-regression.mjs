@@ -139,7 +139,7 @@ for(const viewport of [{width:1365,height:900},{width:375,height:812}])for(const
    assert.equal(widget[0].tag+'.'+widget[0].cls,'SECTION.ownerChatDock','only the fixed column dock may carry data-owner-chat-widget');
    assert(widget[0].x>=0&&widget[0].y>=0&&widget[0].x+widget[0].w<=viewport.width&&widget[0].y+widget[0].h<=viewport.height,'owner-chat dock must stay inside the viewport');
    await page.screenshot({path:out+'/owner-chat-dock-'+viewport.width+'-'+theme+'.png',animations:'disabled'});
-  } else assert(widget.length<=1&&widget.every(w=>w.tag+'.'+w.cls==='BUTTON.ownerChatFab'),'baseline (main) may only contain the E5 header button');
+  } else assert(widget.length<=1&&widget.every(w=>['BUTTON.ownerChatFab','SECTION.ownerChatDock'].includes(w.tag+'.'+w.cls)),'baseline (main) may only contain the E5 header button or, after #226 (29/11), the fixed column dock');
   widgets.push(widget);
   // Sem o chat (nó marcado E a faixa reservada pela classe hasOwnerChat), o resto do painel precisa ser idêntico ao main.
   await page.evaluate(()=>{document.querySelectorAll('[data-owner-chat-widget]').forEach(e=>e.remove());document.querySelector('.zpcAppShell')?.classList.remove('hasOwnerChat');});

@@ -1644,9 +1644,7 @@ body,
   .zpcWorkspace.shell-overview .overviewStack{gap:var(--zpc-space-1)}
 }
 
-/* Prova isolada de geometria (29/11/2026): nomes longos de alvo quebravam em várias linhas e a lista de 6 por página
-   saía da área de trabalho. Uma linha por nome, com reticências; o nome completo fica no title e no detalhe. */
+/* Prova isolada de geometria (29/11/2026): a nota "12/16" encolhia até 1 caractere e quebrava na vertical, empurrando a
+   lista para fora da área de trabalho. A nota fica inteira; o nome quebra normalmente (sem corte de texto). */
 .zpcWorkspace.shell-governance .certProductButton > span { min-width: 0; }
-.zpcWorkspace.shell-governance .certProductButton b,
-.zpcWorkspace.shell-governance .certProductButton small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .zpcWorkspace.shell-governance .certProductButton > strong { white-space: nowrap; flex-shrink: 0; }
