@@ -34,6 +34,10 @@
   --zv5-chat-shadow: 0 0 0 1px rgba(8, 145, 178, .10), 0 6px 20px rgba(8, 145, 178, .14);
 }
 
+/* Em todas as larguras: título e perguntas formam um bloco só (.ccIntro), então a Central tem 2 linhas. */
+.ccRoot { grid-template-rows: auto minmax(0, 1fr); }
+.ccIntro { display: grid; gap: var(--zpc-space-3); min-width: 0; }
+
 @media (min-width: 901px) {
   html, body { background: var(--bg-primary); }
   :root:not([data-theme='light']) body {
@@ -47,7 +51,7 @@
     margin: 0 auto !important;
     padding: 8px var(--zv5-gap) var(--zv5-gap);
     box-sizing: border-box;
-    grid-template-columns: clamp(176px, 15%, 280px) minmax(0, 1fr) clamp(300px, 25%, 480px);
+    grid-template-columns: clamp(200px, 14%, 280px) minmax(0, 1fr) clamp(320px, 24%, 480px);
     grid-template-rows: 60px auto minmax(0, 1fr);
     grid-template-areas: none;
     gap: var(--zv5-gap);
@@ -191,11 +195,8 @@
   .zpcAppShell > .zpcChatColumn { grid-area: 2 / 3 / 4 / 4; height: 100%; }
 
   /* Acabamento da Central de Comando: título, perguntas e cartões. */
-  .ccRoot { grid-template-rows: auto minmax(0, 1fr); gap: var(--zv5-gap); }
+  .ccRoot { gap: var(--zv5-gap); }
   .ccIntro {
-    display: grid;
-    gap: 12px;
-    min-width: 0;
     padding: 16px 20px;
     border: 1px solid var(--border);
     border-radius: var(--zv5-radius);
@@ -206,13 +207,7 @@
   .ccHead h2 { margin-top: 4px; font-size: 16px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0; }
   .ccTabs { gap: 8px; }
   .ccTabs > button { min-height: 40px; padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--text-primary); border-radius: var(--zv5-radius-sm); }
-  .ccTabs > button.active {
-    border-color: transparent;
-    background: linear-gradient(135deg, var(--zv5-cyan), var(--zv5-blue));
-    color: var(--zv5-on-accent);
-    box-shadow: var(--zv5-tab-shadow);
-  }
-  :root[data-theme='light'] .ccTabs > button.active { color: var(--action-primary-text); }
+  .ccTabs > button.active { box-shadow: var(--zv5-tab-shadow); }
   .ccTiles { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
   .ccTile { padding: 8px 12px; border-radius: var(--zv5-radius-sm); }
   .ccTile small { font-size: 14px; color: var(--text-primary); }
@@ -228,8 +223,8 @@
   }
 }
 
-/* Telas médias (901–1439px): mesmas três colunas, com o menu e o chat mais estreitos. */
-@media (min-width: 901px) and (max-width: 1439px) {
+/* Telas médias (901–1599px): mesmas três colunas, com o menu e o chat mais estreitos. */
+@media (min-width: 901px) and (max-width: 1599px) {
   .zpcAppShell { grid-template-columns: 168px minmax(0, 1fr) 272px; --zv5-gap: 12px; }
   .zpcHeaderActions .secondary, .zpcHeaderActions .adminChip { font-size: 14px; padding: 0 8px; }
   .zpcHeaderActions .linkButton { padding: 0 12px; }
