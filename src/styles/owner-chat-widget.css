@@ -1,35 +1,34 @@
 /* Epaminondas fixo na coluna DIREITA (layout definitivo de 3 colunas, 29/11/2026).
-   Só tokens do design system: acompanha o tema claro/escuro do painel.
+   Só tokens do design system (cores em layout-v5.css): acompanha o tema claro/escuro do painel.
    A coluna não rola: o cabeçalho tem a altura dele e a conversa pega todo o resto (flex 1, min-height 0);
    dentro da conversa, só a lista de mensagens rola (página do Worker). */
 .zpcChatColumn { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .ownerChatDock {
   flex: 1 1 auto; min-height: 0; min-width: 0;
   display: flex; flex-direction: column; overflow: hidden;
-  border: 1.5px solid var(--zpc-chat-edge, #22d3ee);
-  border-radius: 18px;
+  border: 2px solid var(--zv5-chat-edge, var(--action-primary));
+  border-radius: 16px;
   background: var(--surface);
-  box-shadow: 0 0 0 1px rgba(34, 211, 238, .12), 0 0 22px rgba(34, 211, 238, .18), inset 0 0 18px rgba(34, 211, 238, .05);
+  box-shadow: var(--zv5-chat-shadow, none);
 }
 .ownerChatDockHeader {
   flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: var(--zpc-space-2); min-width: 0;
-  padding: 14px 18px 12px; flex-wrap: wrap; row-gap: 4px;
+  padding: 12px 16px; flex-wrap: wrap; row-gap: 4px;
   border-bottom: 1px solid var(--border);
 }
-.ownerChatDockHeader h2 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 750; letter-spacing: -.01em; color: var(--text-primary); white-space: nowrap; }
-.ownerChatStatus { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; line-height: 1.2; color: var(--text-secondary); white-space: nowrap; }
-.ownerChatStatus > i { width: 10px; height: 10px; flex: 0 0 auto; border-radius: 999px; background: var(--status-warning); }
-.ownerChatStatus.live > i { background: var(--status-success); box-shadow: 0 0 0 3px rgba(34, 197, 94, .18), 0 0 10px rgba(34, 197, 94, .55); }
+.ownerChatDockHeader h2 { margin: 0; font-size: 21px; line-height: 1.2; font-weight: 750; letter-spacing: -.01em; color: var(--text-primary); white-space: nowrap; }
+.ownerChatStatus { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; line-height: 1.2; color: var(--text-secondary); white-space: nowrap; }
+.ownerChatStatus > i { width: 8px; height: 8px; flex: 0 0 auto; border-radius: var(--zpc-radius-pill); background: var(--status-warning); }
+.ownerChatStatus.live > i { background: var(--status-success); box-shadow: var(--zv5-chat-live-shadow, none); }
 .ownerChatStatus.live { color: var(--text-primary); }
 .ownerChatStatus.down > i { background: var(--status-error); }
 .ownerChatStatus.preview > i { background: var(--text-secondary); }
-.ownerChatOffline { flex: 1 1 auto; margin: 0; padding: 18px; font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
-.ownerChatFrame { flex: 1 1 auto; min-height: 0; width: 100%; border: 0; background: var(--surface); display: block; border-radius: 0 0 16px 16px; }
-:root[data-theme='light'] .ownerChatDock { --zpc-chat-edge: #0891b2; box-shadow: 0 0 0 1px rgba(8, 145, 178, .10), 0 6px 20px rgba(8, 145, 178, .14); }
+.ownerChatOffline { flex: 1 1 auto; margin: 0; padding: 16px; font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
+.ownerChatFrame { flex: 1 1 auto; min-height: 0; width: 100%; border: 0; background: var(--surface); display: block; border-radius: 0 0 12px 12px; }
 
 /* Celular e tablet (até 900px; o menu lateral vira o seletor de área): o Epaminondas é a 1ª área do seletor e, quando
    escolhido, ocupa a área de trabalho inteira (mesma linha da grade). Nas outras áreas, a conversa continua viva fora da
-   vista (1px, recortada, sem rolagem nem sobreposição): o texto digitado e a sessão ficam. Nada das telas encolhe. */
+   vista (recortada, sem rolagem nem sobreposição): o texto digitado e a sessão ficam. Nada das telas encolhe. */
 @media (max-width: 900px) {
   .zpcAppShell.hasOwnerChat:not(.chatArea) > .zpcChatColumn {
     position: fixed !important; left: 0 !important; top: 0 !important; width: 0 !important; height: 0 !important;
@@ -37,5 +36,5 @@
   }
   .zpcAppShell.hasOwnerChat.chatArea > .zpcChatColumn { grid-column: 1 !important; grid-row: 4 !important; height: 100%; padding: 0 var(--zpc-space-3) var(--zpc-space-2); box-sizing: border-box; }
   .zpcAppShell.hasOwnerChat.chatArea > main.shell { display: none !important; }
-  .ownerChatDock { border-radius: 14px; }
+  .ownerChatDock { border-radius: 12px; }
 }

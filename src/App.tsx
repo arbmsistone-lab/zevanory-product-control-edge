@@ -1042,7 +1042,7 @@ function App() {
   return (
     <div className={chatArea ? 'zpcAppShell hasOwnerChat chatArea' : 'zpcAppShell hasOwnerChat'}>
       <header className='topbar premiumShellTopbar' aria-label='Ações globais'>
-        <div className='zpcSidebarBrand' aria-label='ZEVANORY'><img src='/brand/favicon.svg' alt='' width={34} height={34} />ZEVANORY</div>
+        <div className='zpcSidebarBrand' aria-label='ZEVANORY'><img src='/brand/favicon.svg' alt='' width={32} height={32} />ZEVANORY</div>
         <div className='actions zpcHeaderActions'>
           <a
             className='secondary linkButton'

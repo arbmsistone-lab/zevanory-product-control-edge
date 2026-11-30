@@ -1,31 +1,51 @@
 /* ZEVANORY Control Center — layout definitivo de 3 colunas (aprovado pelo proprietário em 29/11/2026).
    Somente visual: menu (~15%) · Central de Comando (~60%) · Epaminondas (~25%), cabeçalho em toda a largura.
-   Carregado por último: sobrepõe só posição, proporção e acabamento das camadas anteriores; nenhum dado muda. */
+   Carregado por último: sobrepõe só posição, proporção e acabamento das camadas anteriores; nenhum dado muda.
+   Design system: geometria em múltiplos de 4px, tipografia da escala {12,14,16,21,28} e cores só por tokens. */
 
 :root {
-  --zv5-gap: 14px;
-  --zv5-radius: 18px;
+  --zv5-gap: 16px;
+  --zv5-radius: 16px;
+  --zv5-radius-sm: 12px;
   --zv5-cyan: #22d3ee;
   --zv5-blue: #1d7cf2;
+  --zv5-on-accent: #04121f;
+  --zv5-on-active: #ffffff;
+  --zv5-glow-page: rgba(29, 124, 242, .10);
   --zv5-card-shadow: 0 10px 28px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .03);
+  --zv5-active-bg: linear-gradient(135deg, rgba(29, 124, 242, .55), rgba(29, 124, 242, .22));
+  --zv5-active-edge: rgba(34, 211, 238, .35);
+  --zv5-active-shadow: 0 0 0 1px rgba(29, 124, 242, .25), 0 6px 18px rgba(29, 124, 242, .25);
+  --zv5-tab-shadow: 0 6px 18px rgba(34, 211, 238, .28);
+  --zv5-live-shadow: 0 0 8px rgba(34, 197, 94, .6);
+  --zv5-chat-edge: #22d3ee;
+  --zv5-chat-shadow: 0 0 0 1px rgba(34, 211, 238, .12), 0 0 22px rgba(34, 211, 238, .18), inset 0 0 18px rgba(34, 211, 238, .05);
+  --zv5-chat-live-shadow: 0 0 0 3px rgba(34, 197, 94, .18), 0 0 10px rgba(34, 197, 94, .55);
 }
 :root[data-theme='light'] {
   --zv5-cyan: #0891b2;
   --zv5-blue: #1667d9;
+  --zv5-on-active: var(--text-primary);
   --zv5-card-shadow: 0 6px 18px rgba(15, 35, 70, .08);
+  --zv5-active-bg: linear-gradient(135deg, rgba(22, 103, 217, .16), rgba(22, 103, 217, .06));
+  --zv5-active-edge: rgba(22, 103, 217, .35);
+  --zv5-active-shadow: none;
+  --zv5-chat-edge: #0891b2;
+  --zv5-chat-shadow: 0 0 0 1px rgba(8, 145, 178, .10), 0 6px 20px rgba(8, 145, 178, .14);
 }
 
 @media (min-width: 901px) {
   html, body { background: var(--bg-primary); }
   :root:not([data-theme='light']) body {
-    background: radial-gradient(1200px 600px at 55% -10%, rgba(29, 124, 242, .10), transparent 60%), var(--bg-primary);
+    --zv5-page: radial-gradient(1200px 600px at 55% -10%, var(--zv5-glow-page), transparent 60%);
+    background: var(--zv5-page), var(--bg-primary);
   }
   .zpcAppShell {
     width: 100% !important;
     max-width: min(100%, 2240px) !important;
     height: 100dvh;
     margin: 0 auto !important;
-    padding: 10px var(--zv5-gap) var(--zv5-gap);
+    padding: 8px var(--zv5-gap) var(--zv5-gap);
     box-sizing: border-box;
     grid-template-columns: clamp(176px, 15%, 280px) minmax(0, 1fr) clamp(300px, 25%, 480px);
     grid-template-rows: 60px auto minmax(0, 1fr);
@@ -40,7 +60,7 @@
     height: 60px;
     min-height: 0;
     margin: 0;
-    padding: 0 6px 0 10px;
+    padding: 0 8px 0 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -61,14 +81,14 @@
     letter-spacing: .04em;
     white-space: nowrap;
   }
-  .premiumShellTopbar > .zpcSidebarBrand > img { width: 34px; height: 34px; border-radius: 9px; display: block; }
-  .premiumShellTopbar > .zpcHeaderActions { width: auto; min-width: 0; flex: 0 1 auto; gap: 10px; }
+  .premiumShellTopbar > .zpcSidebarBrand > img { width: 32px; height: 32px; border-radius: 8px; display: block; }
+  .premiumShellTopbar > .zpcHeaderActions { width: auto; min-width: 0; flex: 0 1 auto; gap: 8px; }
   .zpcHeaderActions > * { height: 40px; min-height: 40px; }
   .zpcHeaderActions .secondary,
   .zpcHeaderActions .adminChip { font-size: 14px; font-weight: 650; color: var(--text-primary); gap: 8px; padding: 0 12px; }
   .zpcHeaderActions .linkButton {
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--zv5-radius-sm);
     background: var(--surface);
     color: var(--text-primary);
     padding: 0 16px;
@@ -77,7 +97,7 @@
   .zpcHeaderActions svg { color: var(--zv5-cyan); }
 
   /* Faixa de confiança (só na área Sistema): fica sobre a Central de Comando. */
-  .zpcAppShell > .trustStrip { grid-area: 2 / 2 / 3 / 3; margin: 0; border-radius: 14px; }
+  .zpcAppShell > .trustStrip { grid-area: 2 / 2 / 3 / 3; margin: 0; border-radius: var(--zv5-radius-sm); }
   .zpcAppShell > .areaSelectWrap { display: none; }
 
   /* Menu esquerdo. */
@@ -88,42 +108,36 @@
     display: flex;
     flex-direction: column;
     gap: 0;
-    padding: 18px 12px 12px;
+    padding: 16px 12px 12px;
     border: 1px solid var(--border);
     border-radius: var(--zv5-radius);
     background: var(--surface);
     box-shadow: var(--zv5-card-shadow);
     overflow: hidden;
   }
-  .zpcNavGroup { flex: 0 1 auto; min-height: 0; gap: 6px; }
+  .zpcNavGroup { flex: 0 1 auto; min-height: 0; gap: 4px; }
   .zpcNavigation .tab {
-    min-height: 46px;
-    height: 46px;
-    gap: 14px;
-    padding: 0 14px;
+    min-height: 48px;
+    height: 48px;
+    gap: 12px;
+    padding: 0 12px;
     border: 1px solid transparent;
     border-left-width: 1px;
-    border-radius: 12px;
+    border-radius: var(--zv5-radius-sm);
     font-size: 16px;
     font-weight: 650;
     color: var(--text-primary);
   }
-  .zpcNavigation .tab svg { width: 22px; height: 22px; color: var(--text-secondary); }
+  .zpcNavigation .tab svg { width: 20px; height: 20px; color: var(--text-secondary); }
   .zpcNavigation .tab.active {
-    border-color: rgba(34, 211, 238, .35);
-    background: linear-gradient(135deg, rgba(29, 124, 242, .55), rgba(29, 124, 242, .22));
-    box-shadow: 0 0 0 1px rgba(29, 124, 242, .25), 0 6px 18px rgba(29, 124, 242, .25);
-    color: #fff;
+    border-color: var(--zv5-active-edge);
+    background: var(--zv5-active-bg);
+    box-shadow: var(--zv5-active-shadow);
+    color: var(--zv5-on-active);
   }
   .zpcNavigation .tab.active svg { color: var(--zv5-cyan); }
-  :root[data-theme='light'] .zpcNavigation .tab.active {
-    border-color: rgba(22, 103, 217, .35);
-    background: linear-gradient(135deg, rgba(22, 103, 217, .16), rgba(22, 103, 217, .06));
-    color: var(--text-primary);
-    box-shadow: none;
-  }
-  .zpcNavSubmenu { gap: 2px; padding: 2px 0 6px 50px; }
-  .zpcNavSubitem { min-height: 32px; height: 32px; padding: 0 10px; font-size: 13.5px; border-left: 0; border-radius: 9px; }
+  .zpcNavSubmenu { gap: 4px; padding: 4px 0 8px 44px; }
+  .zpcNavSubitem { min-height: 32px; height: 32px; padding: 0 8px; font-size: 14px; border-left: 0; border-radius: 8px; }
 
   /* Situação operacional real no pé do menu. */
   .zpcNavStatus {
@@ -133,29 +147,31 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
     min-height: 56px;
-    padding: 10px 12px;
+    padding: 8px 12px;
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: var(--zv5-radius-sm);
     background: var(--surface-elevated);
     color: var(--text-primary);
     text-align: left;
     font: inherit;
     cursor: pointer;
   }
+  .zpcNavStatus:hover { border-color: var(--zv5-active-edge); }
+  .zpcNavStatus:active { background: var(--bg-secondary); }
   .zpcNavStatus > svg { color: var(--status-warning); }
   .zpcNavStatus.green > svg { color: var(--status-success); }
   .zpcNavStatus.blocked > svg { color: var(--status-error); }
-  .zpcNavStatus > span { min-width: 0; display: grid; gap: 2px; }
-  .zpcNavStatus b { font-size: 13px; line-height: 1.2; overflow-wrap: anywhere; }
-  .zpcNavStatus small { font-size: 11.5px; line-height: 1.25; color: var(--text-secondary); overflow-wrap: anywhere; }
-  .zpcNavStatus > i { width: 9px; height: 9px; border-radius: 999px; background: var(--status-warning); }
-  .zpcNavStatus.green > i { background: var(--status-success); box-shadow: 0 0 8px rgba(34, 197, 94, .6); }
+  .zpcNavStatus > span { min-width: 0; display: grid; gap: 4px; }
+  .zpcNavStatus b { font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
+  .zpcNavStatus small { font-size: 12px; line-height: 1.25; color: var(--text-secondary); overflow-wrap: anywhere; }
+  .zpcNavStatus > i { width: 8px; height: 8px; border-radius: var(--zpc-radius-pill); background: var(--status-warning); }
+  .zpcNavStatus.green > i { background: var(--status-success); box-shadow: var(--zv5-live-shadow); }
   .zpcNavStatus.blocked > i { background: var(--status-error); }
   .zpcNavStatus.loading > i, .zpcNavStatus.noproof > i { background: var(--text-secondary); }
-  .zpcNavStatus:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .zpcNavStatus:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
 
   /* Central de Comando (coluna central). Sem a faixa de confiança, ocupa as linhas 2 e 3. */
   .zpcAppShell > main.shell {
@@ -180,7 +196,7 @@
     display: grid;
     gap: 12px;
     min-width: 0;
-    padding: 16px 20px 16px;
+    padding: 16px 20px;
     border: 1px solid var(--border);
     border-radius: var(--zv5-radius);
     background: var(--surface);
@@ -189,18 +205,18 @@
   .ccEyebrow { color: var(--text-primary); font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -.015em; }
   .ccHead h2 { margin-top: 4px; font-size: 16px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0; }
   .ccTabs { gap: 8px; }
-  .ccTabs > button { min-height: 40px; padding: 0 13px; font-size: 14.5px; font-weight: 600; color: var(--text-primary); border-radius: 12px; }
-  .ccTiles { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-  .ccTile { padding: 10px 12px; border-radius: 14px; }
-  .ccTile small { font-size: 13px; color: var(--text-primary); }
-  .ccTile strong { font-size: 26px; font-weight: 800; }
+  .ccTabs > button { min-height: 40px; padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--text-primary); border-radius: var(--zv5-radius-sm); }
   .ccTabs > button.active {
     border-color: transparent;
     background: linear-gradient(135deg, var(--zv5-cyan), var(--zv5-blue));
-    color: #04121f;
-    box-shadow: 0 6px 18px rgba(34, 211, 238, .28);
+    color: var(--zv5-on-accent);
+    box-shadow: var(--zv5-tab-shadow);
   }
-  :root[data-theme='light'] .ccTabs > button.active { color: #fff; }
+  :root[data-theme='light'] .ccTabs > button.active { color: var(--action-primary-text); }
+  .ccTiles { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+  .ccTile { padding: 8px 12px; border-radius: var(--zv5-radius-sm); }
+  .ccTile small { font-size: 14px; color: var(--text-primary); }
+  .ccTile strong { font-size: 28px; font-weight: 800; }
   .ccCard {
     border-radius: var(--zv5-radius);
     box-shadow: var(--zv5-card-shadow);
@@ -214,31 +230,30 @@
 
 /* Telas médias (901–1439px): mesmas três colunas, com o menu e o chat mais estreitos. */
 @media (min-width: 901px) and (max-width: 1439px) {
-  .zpcAppShell { grid-template-columns: 168px minmax(0, 1fr) 272px; --zv5-gap: 10px; }
-  .premiumShellTopbar > .zpcSidebarBrand { font-size: 18px; }
-  .zpcHeaderActions .secondary, .zpcHeaderActions .adminChip { font-size: 13px; padding: 0 8px; }
-  .zpcHeaderActions .linkButton { padding: 0 10px; }
-  .zpcNavigation .tab { font-size: 14.5px; gap: 10px; padding: 0 10px; height: 42px; min-height: 42px; }
-  .zpcNavSubmenu { padding-left: 34px; }
-  .ccEyebrow { font-size: 22px; }
-  .ccTabs { gap: 6px; }
-  .ccTabs > button { font-size: 13px; padding: 0 9px; min-height: 36px; gap: 5px; }
-  .ccTile strong { font-size: 22px; }
-  .ccTiles { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+  .zpcAppShell { grid-template-columns: 168px minmax(0, 1fr) 272px; --zv5-gap: 12px; }
+  .zpcHeaderActions .secondary, .zpcHeaderActions .adminChip { font-size: 14px; padding: 0 8px; }
+  .zpcHeaderActions .linkButton { padding: 0 12px; }
+  .zpcNavigation .tab { font-size: 14px; gap: 8px; padding: 0 8px; height: 44px; min-height: 44px; }
+  .zpcNavSubmenu { padding-left: 32px; }
+  .ccEyebrow { font-size: 21px; }
+  .ccTabs { gap: 4px; }
+  .ccTabs > button { font-size: 14px; padding: 0 8px; min-height: 36px; gap: 4px; }
+  .ccTile strong { font-size: 21px; }
+  .ccTiles { grid-template-columns: repeat(auto-fit, minmax(116px, 1fr)); }
 }
 
 /* Alturas baixas (até 800px): o mesmo desenho mais compacto, sem rolagem. */
 @media (min-width: 901px) and (max-height: 800px) {
-  .zpcAppShell { grid-template-rows: 52px auto minmax(0, 1fr); padding-top: 6px; --zv5-gap: 10px; }
+  .zpcAppShell { grid-template-rows: 52px auto minmax(0, 1fr); padding-top: 4px; --zv5-gap: 12px; }
   .zpcAppShell > .premiumShellTopbar { height: 52px; }
-  .zpcNavigation .tab { height: 38px; min-height: 38px; }
-  .zpcAppShell > .zpcNavigation { padding: 12px 10px 10px; }
-  .zpcNavStatus { min-height: 48px; padding: 8px 10px; }
-  .ccIntro { padding: 12px 16px; gap: 10px; }
-  .ccEyebrow { font-size: 22px; }
+  .zpcNavigation .tab { height: 40px; min-height: 40px; }
+  .zpcAppShell > .zpcNavigation { padding: 12px 8px 8px; }
+  .zpcNavStatus { min-height: 48px; padding: 8px; }
+  .ccIntro { padding: 12px 16px; gap: 8px; }
+  .ccEyebrow { font-size: 21px; }
   .ccHead h2 { font-size: 14px; }
-  .ccTabs > button { min-height: 34px; }
-  .ownerChatDockHeader { padding: 10px 14px; }
+  .ccTabs > button { min-height: 36px; }
+  .ownerChatDockHeader { padding: 8px 12px; }
 }
 
 /* Telas estreitas de desktop (901–1199px, ex.: 1024×768): a Central de Comando precisa da largura homologada, então o
@@ -259,13 +274,16 @@
     margin: 0;
     padding: 0;
   }
-  .zpcAppShell > .areaSelectWrap > span { font-size: 13px; font-weight: 700; }
-  .zpcAppShell > .areaSelectWrap select { height: 40px; min-height: 40px; border-radius: 12px; }
-  .zpcAppShell > .areaSelectWrap select option[value='owner-chat'] { display: none; }
+  .zpcAppShell > .areaSelectWrap > span { font-size: 14px; font-weight: 700; }
+  .zpcAppShell > .areaSelectWrap select { height: 40px; min-height: 40px; border-radius: var(--zv5-radius-sm); }
   .zpcAppShell > .trustStrip { grid-area: 3 / 1 / 4 / 2; }
   .zpcAppShell > main.shell { grid-area: 3 / 1 / 5 / 2; }
   .zpcAppShell:has(> .trustStrip) > main.shell { grid-area: 4 / 1 / 5 / 2; }
   .zpcAppShell > .zpcChatColumn { grid-area: 2 / 2 / 5 / 3; }
-  .zpcHeaderActions .secondary, .zpcHeaderActions .adminChip { font-size: 12.5px; padding: 0 6px; }
-  .ownerChatDockHeader h2 { font-size: 18px; }
+  .zpcHeaderActions .secondary, .zpcHeaderActions .adminChip { font-size: 12px; padding: 0 4px; }
+  .ownerChatDockHeader h2 { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zpcNavigation .tab, .ccTabs > button { transition: none; }
 }
