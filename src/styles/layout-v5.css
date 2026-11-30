@@ -34,6 +34,11 @@
   --zv5-chat-shadow: 0 0 0 1px rgba(8, 145, 178, .10), 0 6px 20px rgba(8, 145, 178, .14);
 }
 
+/* Até 900px o logotipo do cabeçalho some (a barra é das ações, como antes); o menu vira o seletor de área. */
+@media (max-width: 900px) {
+  .premiumShellTopbar > .zpcSidebarBrand { display: none; }
+}
+
 /* Em todas as larguras: título e perguntas formam um bloco só (.ccIntro), então a Central tem 2 linhas. */
 .ccRoot { grid-template-rows: auto minmax(0, 1fr); }
 .ccIntro { display: grid; gap: var(--zpc-space-3); min-width: 0; }
@@ -237,6 +242,11 @@
   .ccTabs > button { font-size: 14px; padding: 0 8px; min-height: 36px; gap: 4px; }
   .ccTile strong { font-size: 21px; }
   .ccTiles { grid-template-columns: repeat(auto-fit, minmax(116px, 1fr)); }
+}
+
+/* Coluna central estreita (até 1479px de tela): os quadros seguem a mesma regra homologada das telas de até 1180px. */
+@media (min-width: 901px) and (max-width: 1479px) {
+  .ccBody[data-cards="5"]:has(> .ccCard.tiles:first-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); }
 }
 
 /* Alturas baixas (até 800px): o mesmo desenho mais compacto, sem rolagem. */
