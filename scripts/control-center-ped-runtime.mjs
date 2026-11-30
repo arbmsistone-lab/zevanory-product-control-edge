@@ -225,7 +225,8 @@ const navigationRoute={
 async function navigate(page,width,key,label){
   const route=navigationRoute[key];
   if(!route) throw new Error('Unknown audit navigation key: '+key);
-  if(width<=960){
+  // Layout de 3 colunas (29/11): de 901 a 1199px o menu lateral vira o seletor de área, com as mesmas opções.
+  if(width<=960||!(await page.getByRole('navigation',{name:'Áreas do ZEVANORY'}).isVisible())){
     const sel=page.getByLabel('Selecionar área do Control Center');
     await sel.waitFor({state:'visible',timeout:15000});
     await sel.selectOption(key);
