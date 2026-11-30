@@ -169,8 +169,8 @@
   .zpcNavStatus.green > svg { color: var(--status-success); }
   .zpcNavStatus.blocked > svg { color: var(--status-error); }
   .zpcNavStatus > span { min-width: 0; display: grid; gap: 4px; }
-  .zpcNavStatus b { font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
-  .zpcNavStatus small { font-size: 12px; line-height: 1.25; color: var(--text-secondary); overflow-wrap: anywhere; }
+  .zpcNavStatus b { font-size: 14px; line-height: 1.2; overflow-wrap: break-word; }
+  .zpcNavStatus small { font-size: 12px; line-height: 1.25; color: var(--text-secondary); overflow-wrap: break-word; }
   .zpcNavStatus > i { width: 8px; height: 8px; border-radius: var(--zpc-radius-pill); background: var(--status-warning); }
   .zpcNavStatus.green > i { background: var(--status-success); box-shadow: var(--zv5-live-shadow); }
   .zpcNavStatus.blocked > i { background: var(--status-error); }
@@ -225,7 +225,9 @@
 
 /* Telas médias (901–1599px): mesmas três colunas, com o menu e o chat mais estreitos. */
 @media (min-width: 901px) and (max-width: 1599px) {
-  .zpcAppShell { grid-template-columns: 168px minmax(0, 1fr) 272px; --zv5-gap: 12px; }
+  .zpcAppShell { grid-template-columns: 184px minmax(0, 1fr) 272px; --zv5-gap: 12px; }
+  .zpcNavStatus { grid-template-columns: minmax(0, 1fr) auto; }
+  .zpcNavStatus > svg { display: none; }
   .zpcHeaderActions .secondary, .zpcHeaderActions .adminChip { font-size: 14px; padding: 0 8px; }
   .zpcHeaderActions .linkButton { padding: 0 12px; }
   .zpcNavigation .tab { font-size: 14px; gap: 8px; padding: 0 8px; height: 44px; min-height: 44px; }
