@@ -170,3 +170,41 @@ await test('10. the panel serves trust live, never from a deploy-time file, and 
 });
 
 console.log(`global-trust: ${n} tests passed`);
+
+// P0 cota Neon (01/12/2026): cópia de 10 min, mas nunca além do frescor da prova.
+import { cachedTrustStillFresh, TRUST_CACHE_TTL_S } from '../cf-worker/global-trust.ts';
+{
+  const now = Date.parse('2026-12-01T18:00:00Z');
+  const doc = (min: number) => JSON.stringify({ checkedAt: new Date(now - min * 60000).toISOString() });
+  assert.equal(TRUST_CACHE_TTL_S, 600);
+  assert.equal(cachedTrustStillFresh(doc(2), now), true, 'cópia com prova de 2 min vale');
+  assert.equal(cachedTrustStillFresh(doc(SNAPSHOT_MAX_AGE_MS / 60000 + 1), now), false, 'prova além do limite => lê de novo');
+  assert.equal(cachedTrustStillFresh(JSON.stringify({ checkedAt: null }), now), false, 'sem horário => lê de novo');
+  assert.equal(cachedTrustStillFresh('{lixo', now), false, 'ilegível => lê de novo');
+  assert.equal(cachedTrustStillFresh(doc(-10), now), false, 'do futuro => lê de novo');
+  console.log('PASS P0: cópia da confiança limitada ao frescor da prova');
+}
+
+// Contra-auditoria (01/12): fonte e idade explícitas; ao vivo ≠ guardado.
+import { globalTrustResponse } from '../cf-worker/global-trust.ts';
+{
+  const store = new Map<string, string>();
+  (globalThis as any).caches = { default: { match: async (k: string) => (store.has(k) ? new Response(store.get(k)) : undefined), put: async (k: string, r: Response) => { store.set(k, await r.text()); } } };
+  const core = { fetch: async () => new Response(JSON.stringify({}), { status: 500 }) };
+  const live = await globalTrustResponse({ CORE_WORKER: core });
+  assert.equal(live.headers.get('x-zpc-trust-source'), 'live-control-core');
+  assert.equal(live.headers.get('x-zpc-trust-cache'), 'miss');
+  // documento guardado fresco => fonte "cached-control-core" com horário e idade
+  const key = [...store.keys()][0];
+  store.set(key, JSON.stringify({ checkedAt: new Date(Date.now() - 120000).toISOString(), state: 'VERIFIED' }));
+  const hit = await globalTrustResponse({ CORE_WORKER: core });
+  assert.equal(hit.headers.get('x-zpc-trust-source'), 'cached-control-core');
+  assert.ok(Number(hit.headers.get('x-zpc-trust-age-s')) >= 119);
+  assert.ok(hit.headers.get('x-zpc-trust-checked-at'));
+  // guardado além do frescor => lê ao vivo de novo
+  store.set(key, JSON.stringify({ checkedAt: new Date(Date.now() - 11 * 60000).toISOString(), state: 'VERIFIED' }));
+  const stale = await globalTrustResponse({ CORE_WORKER: core });
+  assert.equal(stale.headers.get('x-zpc-trust-source'), 'live-control-core');
+  delete (globalThis as any).caches;
+  console.log('PASS P0: ao vivo e guardado distinguidos, com horário e idade');
+}
