@@ -170,3 +170,17 @@ await test('10. the panel serves trust live, never from a deploy-time file, and 
 });
 
 console.log(`global-trust: ${n} tests passed`);
+
+// P0 cota Neon (01/12/2026): cópia de 10 min, mas nunca além do frescor da prova.
+import { cachedTrustStillFresh, TRUST_CACHE_TTL_S } from '../cf-worker/global-trust.ts';
+{
+  const now = Date.parse('2026-12-01T18:00:00Z');
+  const doc = (min: number) => JSON.stringify({ checkedAt: new Date(now - min * 60000).toISOString() });
+  assert.equal(TRUST_CACHE_TTL_S, 600);
+  assert.equal(cachedTrustStillFresh(doc(2), now), true, 'cópia com prova de 2 min vale');
+  assert.equal(cachedTrustStillFresh(doc(SNAPSHOT_MAX_AGE_MS / 60000 + 1), now), false, 'prova além do limite => lê de novo');
+  assert.equal(cachedTrustStillFresh(JSON.stringify({ checkedAt: null }), now), false, 'sem horário => lê de novo');
+  assert.equal(cachedTrustStillFresh('{lixo', now), false, 'ilegível => lê de novo');
+  assert.equal(cachedTrustStillFresh(doc(-10), now), false, 'do futuro => lê de novo');
+  console.log('PASS P0: cópia da confiança limitada ao frescor da prova');
+}

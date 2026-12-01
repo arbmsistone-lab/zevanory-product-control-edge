@@ -263,8 +263,20 @@ export async function loadGlobalTrust(core: Fetcher | null, now = Date.now()): P
 }
 
 const CACHE_KEY = 'https://controle.zevanory.api.br/__cache/global-trust/v2';
-/** Shared edge cache: at most one core read per colo per TTL, however many panels poll. */
-export const TRUST_CACHE_TTL_S = 30;
+/** Shared edge cache: at most one core read per colo per TTL, however many panels poll.
+ * P0 cota Neon (01/12/2026): com 30 s, o painel aberto lia o /api/control-plane (que consulta o PostgreSQL) a cada
+ * 30–60 s e o banco do Neon nunca suspendia (suspende após 5 min ociosos). 15 min: no máximo 4 leituras por hora
+ * por colo, e a cópia NUNCA passa do limite de frescor da prova (SNAPSHOT_MAX_AGE_MS = 10 min): na leitura, se o
+ * checkedAt do documento guardado já passou de 10 min, a cópia é descartada e a prova é lida de novo. Assim o painel
+ * nunca mostra como atual uma verificação mais velha do que mostraria antes. */
+export const TRUST_CACHE_TTL_S = 600;
+export function cachedTrustStillFresh(body: string, now = Date.now()): boolean {
+  try {
+    const v = JSON.parse(body);
+    const at = Date.parse(String(v?.checkedAt || ''));
+    return Number.isFinite(at) && now - at >= -5 * 60 * 1000 && now - at <= SNAPSHOT_MAX_AGE_MS;
+  } catch { return false; }
+}
 
 export async function globalTrustResponse(env: Record<string, any>, ctx?: { waitUntil?: (p: Promise<unknown>) => void }): Promise<Response> {
   const headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store, max-age=0', 'x-zpc-trust-source': 'live-control-core' };
@@ -273,7 +285,7 @@ export async function globalTrustResponse(env: Record<string, any>, ctx?: { wait
     const hit = await cache.match(CACHE_KEY).catch(() => undefined);
     if (hit) {
       const body = await hit.text();
-      return new Response(body, { headers: { ...headers, 'x-zpc-trust-cache': 'hit' } });
+      if (cachedTrustStillFresh(body)) return new Response(body, { headers: { ...headers, 'x-zpc-trust-cache': 'hit' } });
     }
   }
   const core = env?.CORE_WORKER && typeof env.CORE_WORKER.fetch === 'function' ? env.CORE_WORKER as Fetcher : null;

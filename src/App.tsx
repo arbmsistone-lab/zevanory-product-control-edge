@@ -687,7 +687,8 @@ function App() {
 
   useEffect(() => {
     if (authState !== 'ready') return;
-    const timer = window.setInterval(() => { void loadGlobalTrustLive(); }, 30000);
+    // P0 cota Neon: só atualiza com o painel visível (aba em segundo plano não acorda o banco).
+    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void loadGlobalTrustLive(); }, 30000);
     return () => window.clearInterval(timer);
   }, [authState]);
 
