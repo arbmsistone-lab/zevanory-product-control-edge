@@ -279,13 +279,19 @@ export function cachedTrustStillFresh(body: string, now = Date.now()): boolean {
 }
 
 export async function globalTrustResponse(env: Record<string, any>, ctx?: { waitUntil?: (p: Promise<unknown>) => void }): Promise<Response> {
-  const headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store, max-age=0', 'x-zpc-trust-source': 'live-control-core' };
+  // Contra-auditoria (01/12): a fonte declarada distingue leitura ao vivo de cópia guardada; a cópia leva o horário
+  // da prova (x-zpc-trust-checked-at) e a idade em segundos, e nunca passa do limite de frescor da prova.
+  const headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store, max-age=0' };
   const cache: Cache | null = (globalThis as any).caches?.default ?? null;
   if (cache) {
     const hit = await cache.match(CACHE_KEY).catch(() => undefined);
     if (hit) {
       const body = await hit.text();
-      if (cachedTrustStillFresh(body)) return new Response(body, { headers: { ...headers, 'x-zpc-trust-cache': 'hit' } });
+      if (cachedTrustStillFresh(body)) {
+        const at = (() => { try { return String(JSON.parse(body)?.checkedAt || ''); } catch { return ''; } })();
+        const age = Math.max(0, Math.round((Date.now() - Date.parse(at)) / 1000));
+        return new Response(body, { headers: { ...headers, 'x-zpc-trust-source': 'cached-control-core', 'x-zpc-trust-cache': 'hit', 'x-zpc-trust-checked-at': at, 'x-zpc-trust-age-s': String(age) } });
+      }
     }
   }
   const core = env?.CORE_WORKER && typeof env.CORE_WORKER.fetch === 'function' ? env.CORE_WORKER as Fetcher : null;
@@ -295,5 +301,5 @@ export async function globalTrustResponse(env: Record<string, any>, ctx?: { wait
     const put = cache.put(CACHE_KEY, new Response(body, { headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${TRUST_CACHE_TTL_S}` } })).catch(() => undefined);
     if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
   }
-  return new Response(body, { headers: { ...headers, 'x-zpc-trust-cache': 'miss' } });
+  return new Response(body, { headers: { ...headers, 'x-zpc-trust-source': 'live-control-core', 'x-zpc-trust-cache': 'miss', 'x-zpc-trust-checked-at': String(trust.checkedAt || '') } });
 }
