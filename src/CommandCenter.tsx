@@ -365,9 +365,10 @@ export default function CommandCenter({ sessionToken, events, onOpen }: { sessio
 
   return (
     <section className='ccRoot' aria-label='Central de Comando de Receita'>
+      <div className='ccIntro'>
       <header className='ccHead'>
         <div>
-          <p className='ccEyebrow'>CENTRAL DE COMANDO</p>
+          <p className='ccEyebrow'>Central de Comando</p>
           <h2>{current.question}</h2>
         </div>
         <button type='button' className={'ccFresh ' + freshness} onClick={() => onOpen('operations')} aria-label='Abrir saúde do sistema'>
@@ -379,6 +380,7 @@ export default function CommandCenter({ sessionToken, events, onOpen }: { sessio
         {TABS.map(t => <button key={t.id} type='button' className={t.id === tab ? 'active' : ''} aria-pressed={t.id === tab} aria-label={t.label} title={t.question} onClick={() => setTab(t.id)}><t.icon size={16} aria-hidden='true' /><span className='ccTabLabel'>{t.label}</span></button>)}
         {narrow || compact ? <Pager page={safeCardPage} pages={cardPages} onPage={setCardPage} label='Quadros desta pergunta' /> : null}
       </nav>
+      </div>
       {!s ? (
         <div className='ccBody' data-cards={1}>
           <section className='ccCard'>

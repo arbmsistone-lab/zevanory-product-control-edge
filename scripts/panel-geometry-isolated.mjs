@@ -62,7 +62,7 @@ const routes = {
   operations: ['Sistema', 'Saúde do sistema'], governance: ['Sistema', 'Qualidade e certificação'], channels: ['Sistema', 'Conectar canais'],
 };
 const only = (process.env.GEOMETRY_ONLY || '').split(',').filter(Boolean);
-const sizes = [[1536, 730], [1280, 720], [1366, 768], [1024, 768], [390, 844], [1920, 1080]];
+const sizes = [[1536, 730], [1280, 720], [1366, 768], [1024, 768], [390, 844], [1920, 1080], [1536, 864], [2560, 1440]];
 const blocked = [];
 
 async function mock(page) {
@@ -86,7 +86,8 @@ async function mock(page) {
   });
 }
 async function go(page, width, key) {
-  if (width <= 960) { const sel = page.getByLabel('Selecionar área do Control Center'); await sel.waitFor({ state: 'visible', timeout: 15000 }); await sel.selectOption(key); return; }
+  // Sem o menu lateral (até 1199px no layout de 3 colunas), a navegação é pelo seletor de área, com as mesmas opções.
+  if (width <= 960 || !(await page.getByRole('navigation', { name: 'Áreas do ZEVANORY' }).isVisible())) { const sel = page.getByLabel('Selecionar área do Control Center'); await sel.waitFor({ state: 'visible', timeout: 15000 }); await sel.selectOption(key); return; }
   const nav = page.getByRole('navigation', { name: 'Áreas do ZEVANORY' });
   const [primary, sub] = routes[key];
   await nav.getByRole('button', { name: primary, exact: true }).click();

@@ -1,9 +1,12 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { api } from './api';
 import './styles/owner-chat-widget.css';
 
-// Epaminondas fixo na coluna esquerda do painel (27/11/2026), logo abaixo de "Sistema": sempre aberto enquanto a sessão
-// do proprietário no painel for válida, sem PIN separado, sem botão de abrir nem de fechar.
+// Epaminondas fixo na coluna DIREITA do painel (layout definitivo de 3 colunas, 29/11/2026; antes, abaixo de "Sistema"):
+// sempre aberto enquanto a sessão do proprietário no painel for válida, sem PIN separado, sem botão de abrir nem de fechar.
+// O cabeçalho mostra a disponibilidade REAL da conversa: "ao vivo" só depois que a página do chat (Worker) avisou que
+// carregou e enquanto nenhuma entrega de passe falhou; "sem conexão" quando a última entrega falhou. Nunca um estado fictício.
+// Só leitura de sinais que já existiam (mensagem "ready" e resposta do passe): o funcionamento do chat não muda.
 // A conversa é a página do Worker central (zevanory.api.br) num iframe que nunca é desmontado ao trocar de seção (o
 // texto digitado e a conversa ficam). A autenticação vem do PAINEL: esta borda confere a sessão e entrega um passe de
 // 60 s, de uso único, que a página do chat troca por uma sessão de até 5 min (renovada aqui a cada 2 min). Sair do
@@ -29,6 +32,12 @@ export const OwnerChatDock = forwardRef<OwnerChatDockHandle, Props>(function Own
   tokenRef.current = sessionToken;
   themeRef.current = theme;
 
+  const canonical = onCanonicalPanel();
+  const [frameReady, setFrameReady] = useState(false);
+  const [ticketOk, setTicketOk] = useState<boolean | null>(null);
+  const availability: 'live' | 'connecting' | 'down' | 'preview' = !canonical ? 'preview' : ticketOk === false ? 'down' : frameReady ? 'live' : 'connecting';
+  const availabilityText = { live: 'ao vivo', connecting: 'conectando', down: 'sem conexão', preview: 'prévia' }[availability];
+
   const post = useCallback((message: Record<string, unknown>) => {
     frameRef.current?.contentWindow?.postMessage(message, OWNER_CHAT_ORIGIN);
   }, []);
@@ -38,9 +47,12 @@ export const OwnerChatDock = forwardRef<OwnerChatDockHandle, Props>(function Own
     if (endingRef.current || !tokenRef.current) return;
     try {
       const { data } = await api.post('/api/owner/chat/ticket', { sessionToken: tokenRef.current });
-      if (endingRef.current || !data?.ticket) return;
+      if (endingRef.current) return;
+      if (!data?.ticket) { setTicketOk(false); return; }
       post({ type: 'zv-owner-chat:ticket', ticket: data.ticket });
+      setTicketOk(true);
     } catch {
+      setTicketOk(false);
       // Sem passe (sessão do painel vencida ou revogada, ou falha): o chat perde o acesso em até 5 min sozinho.
     }
   }, [post]);
@@ -49,6 +61,7 @@ export const OwnerChatDock = forwardRef<OwnerChatDockHandle, Props>(function Own
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== OWNER_CHAT_ORIGIN || !frameRef.current || event.source !== frameRef.current.contentWindow) return;
       const type = (event.data as { type?: unknown } | null)?.type;
+      if (type === 'zv-owner-chat:ready') setFrameReady(true);
       if (type === 'zv-owner-chat:need-ticket' || type === 'zv-owner-chat:ready') {
         post({ type: 'zv-owner-chat:theme', theme: themeRef.current });
         if (type === 'zv-owner-chat:need-ticket') void sendTicket();
@@ -82,7 +95,11 @@ export const OwnerChatDock = forwardRef<OwnerChatDockHandle, Props>(function Own
 
   return (
     <section className='ownerChatDock' data-owner-chat-widget='' aria-label='Chat com o Epaminondas'>
-      {onCanonicalPanel()
+      <header className='ownerChatDockHeader'>
+        <h2>Epaminondas</h2>
+        <span className={'ownerChatStatus ' + availability} role='status' aria-live='polite'><i aria-hidden='true' />{availabilityText}</span>
+      </header>
+      {canonical
         ? <iframe ref={frameRef} className='ownerChatFrame' src={OWNER_CHAT_URL} title='Chat com o Epaminondas' referrerPolicy='no-referrer' />
         : <p className='ownerChatOffline'>O Epaminondas aparece aqui no endereço oficial do painel.</p>}
     </section>

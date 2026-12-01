@@ -1,9 +1,10 @@
 // E2: owner-chat widget layout certification on the candidate preview (127.0.0.1:4173), fictitious data only.
 // The chat iframe origin is fulfilled locally with a fixture page: no production dependency, no real PIN.
-// 27/11: Epaminondas FIXO na coluna esquerda (logo abaixo de "Sistema"); até 900px, numa faixa própria no fim da grade.
+// 29/11 (layout definitivo de 3 colunas): Epaminondas FIXO na coluna DIREITA, em toda a altura útil, ao lado da área de
+// trabalho; até 900px, a 1ª área do seletor. (Antes, 27/11: na coluna esquerda, abaixo de "Sistema".)
 // Fora do endereço oficial (esta prévia em 127.0.0.1) o espaço do chat mostra só um aviso; o iframe real é provado no
-// E3-D (scripts/e3/owner-chat-dock-e3.mjs). Aqui, por viewport x tema: chat inteiro na tela, abaixo de "Sistema" e dentro
-// da coluna (acima de 900px), sem cobrir nenhum controle preexistente, página sem rolagem; menu completo visível.
+// E3-D (scripts/e3/owner-chat-dock-e3.mjs). Aqui, por viewport x tema: chat inteiro na tela, na coluna direita, com a mesma
+// altura da área de trabalho (acima de 900px), sem cobrir nenhum controle preexistente, página sem rolagem; menu completo visível.
 // Built-in negative proofs show the detectors catch real overflow and real obstruction.
 import {chromium} from 'playwright';
 import fs from 'node:fs';
@@ -43,7 +44,7 @@ for(const viewport of viewports)for(const theme of ['dark','light']){
  const id=viewport.width+'x'+viewport.height+'-'+theme;const {context,page}=await open(viewport,theme);
  if(viewport.width<=900){
   // Até 900px: fora da vista por padrão (nada encolhe); a 1ª opção do seletor abre o chat na área de trabalho.
-  const hidden=await page.locator('.ownerChatDock').evaluate(e=>{const r=e.getBoundingClientRect();return r.width<=2||r.height<=2||getComputedStyle(e.closest('.zpcNavigation')).opacity==='0';});
+  const hidden=await page.locator('.ownerChatDock').evaluate(e=>{const r=e.getBoundingClientRect();return r.width<=2||r.height<=2||getComputedStyle(e.closest('.zpcChatColumn')).opacity==='0';});
   assert(hidden,'chat out of view by default on narrow screens '+id);
   assert.equal(await page.locator('.areaSelectWrap select option').first().getAttribute('value'),'owner-chat','chat is the first area '+id);
   await page.locator('.areaSelectWrap select').selectOption('owner-chat');
@@ -56,10 +57,12 @@ for(const viewport of viewports)for(const theme of ['dark','light']){
  const s=await scroll(page);assert(s.sh<=s.ih+1&&s.sw<=s.iw+1,'page must not scroll '+id+' '+JSON.stringify(s));
  const blocked=await obstruction(page);assert.deepEqual(blocked,[],'chat covers pre-existing controls '+id+': '+blocked.join(', '));
  if(viewport.width>900){
-  for(const t of MENU)assert(await page.locator('.zpcNavGroup .tab',{hasText:t}).isVisible(),'menu item '+t+' visible '+id);
-  const sistema=await page.locator('.zpcNavGroup .tab',{hasText:'Sistema'}).evaluate(e=>e.getBoundingClientRect().bottom);
-  const nav=await rect(page,'.zpcNavigation');
-  assert(dock.y>=sistema&&dock.x>=nav.x-0.5&&dock.x+dock.w<=nav.x+nav.w+0.5,'chat below Sistema inside the column '+id);
+  // Menu completo: no menu lateral (>=1200px) ou, sem ele (901-1199px), no seletor de área com as mesmas opções.
+  if(await page.locator('.zpcNavigation').isVisible()){for(const t of MENU)assert(await page.locator('.zpcNavGroup .tab',{hasText:t}).isVisible(),'menu item '+t+' visible '+id);}
+  else{assert(await page.locator('.areaSelectWrap select').isVisible(),'area selector visible without the side menu '+id);const opts=await page.locator('.areaSelectWrap select option').allTextContents();for(const t of ['Visão Geral','Produtos','Atendimento','Evidências'])assert(opts.includes(t),'selector option '+t+' '+id);}
+  const main=await rect(page,'.zpcAppShell>main.shell');
+  assert(dock.x>=main.x+main.w-0.5,'chat in the right column, beside the workspace '+id+' '+JSON.stringify({dock,main}));
+  assert(dock.y<=main.y+1&&Math.abs((dock.y+dock.h)-(main.y+main.h))<=1,'chat spans the full useful height of the workspace '+id+' '+JSON.stringify({dock,main}));
  } else {
   const sel=await rect(page,'.areaSelectWrap');assert(dock.y>=sel.y+sel.h-0.5,'chat area below the area selector '+id);
   await page.locator('.areaSelectWrap select').selectOption('overview');
